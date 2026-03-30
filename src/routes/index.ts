@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import authRoutes from './auth.routes';
 import workspaceRoutes from './workspace.routes';
 import projectRoutes from './project.routes';
 import sprintRoutes from './sprint.routes';
@@ -8,6 +9,7 @@ import commentRoutes from './comment.routes';
 
 const router = Router();
 
+router.use('/auth', authRoutes);
 router.use('/workspaces', workspaceRoutes);
 router.use('/projects', projectRoutes);
 router.use('/sprints', sprintRoutes);

@@ -15,29 +15,21 @@ export class TaskService {
   }
 
   // 2. Create a new task
-  static async createTask(data: {
-    project_id: string;
-    reporter_id: string;
-    title: string;
-    description?: string;
-    status?: TaskStatus;
-    priority?: TaskPriority;
-  }): Promise<Task> {
+  static async createTask(
+    projectId: string, 
+    title: string, 
+    description: string | undefined, 
+    status: string, 
+    priority: string,
+    reporterId: string,           
+    assigneeId: string | null     
+  ) {
     const query = `
-      INSERT INTO tasks (project_id, reporter_id, title, description, status, priority)
-      VALUES ($1, $2, $3, $4, $5, $6)
+      INSERT INTO tasks (project_id, title, description, status, priority, reporter_id, assignee_id)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *;
     `;
-    const values = [
-      data.project_id, 
-      data.reporter_id, 
-      data.title, 
-      data.description || null, 
-      data.status || TaskStatus.BACKLOG, 
-      data.priority || TaskPriority.MEDIUM
-    ];
-
-    const { rows } = await pool.query(query, values);
+    const { rows } = await pool.query(query, [projectId, title, description, status, priority, reporterId, assigneeId]);
     return rows[0];
   }
 
@@ -68,5 +60,18 @@ export class TaskService {
     `;
     const { rows } = await pool.query(query, [assigneeId, taskId]);
     return rows[0];
+  }
+
+  static async getMyTasksInWorkspace(workspaceId: string, userId: string) {
+    const query = `
+      SELECT t.*, p.name as project_name 
+      FROM tasks t
+      INNER JOIN projects p ON t.project_id = p.id
+      WHERE p.workspace_id = $1 
+      AND (t.assignee_id = $2 OR t.reporter_id = $2)
+      ORDER BY t.created_at DESC;
+    `;
+    const { rows } = await pool.query(query, [workspaceId, userId]);
+    return rows;
   }
 }

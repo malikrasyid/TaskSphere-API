@@ -32,4 +32,29 @@ export class ProjectService {
     if (rows.length === 0) throw new Error('Project not found');
     return rows[0];
   }
+
+  // Update an existing project
+  static async updateProject(projectId: string, name?: string, description?: string): Promise<Project> {
+    const query = `
+      UPDATE projects 
+      SET 
+        name = COALESCE($2, name), 
+        description = COALESCE($3, description),
+        updated_at = NOW()
+      WHERE id = $1
+      RETURNING *;
+    `;
+    const { rows } = await pool.query(query, [projectId, name, description]);
+    
+    if (rows.length === 0) throw new Error('Project not found or no permission');
+    return rows[0];
+  }
+
+  // Delete a project
+  static async deleteProject(projectId: string): Promise<void> {
+    const query = `DELETE FROM projects WHERE id = $1 RETURNING id;`;
+    const { rows } = await pool.query(query, [projectId]);
+    
+    if (rows.length === 0) throw new Error('Project not found');
+  }
 }

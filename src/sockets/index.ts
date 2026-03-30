@@ -22,7 +22,7 @@ export const initializeSocket = (httpServer: HttpServer): SocketIOServer => {
   // 1. Socket.io Authentication Middleware
   io.use((socket: AuthenticatedSocket, next) => {
     const token = socket.handshake.auth.token;
-    const secret = process.env.SUPABASE_JWT_SECRET;
+    const secret = process.env.JWT_SECRET;
 
     if (!token || !secret) {
       return next(new Error('Authentication error: Missing token or secret'));
@@ -30,7 +30,7 @@ export const initializeSocket = (httpServer: HttpServer): SocketIOServer => {
 
     try {
       const decoded = jwt.verify(token, secret) as jwt.JwtPayload;
-      socket.data.userId = decoded.sub; 
+      socket.data.userId = decoded.userId; 
       next();
     } catch (err) {
       next(new Error('Authentication error: Invalid token'));

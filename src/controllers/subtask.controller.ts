@@ -1,8 +1,12 @@
 import { Request, Response } from 'express';
 import { SubtaskService } from '../services/subtask.service';
+import { AuthRequest } from '../middlewares/auth.middleware';
 
-export const getSubtasks = async (req: Request, res: Response) => {
+export const getSubtasks = async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
     const { taskId } = req.params;
     const subtasks = await SubtaskService.getSubtasksByTask(taskId);
     res.status(200).json(subtasks);
@@ -11,8 +15,11 @@ export const getSubtasks = async (req: Request, res: Response) => {
   }
 };
 
-export const createSubtask = async (req: Request, res: Response) => {
+export const createSubtask = async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
     const { taskId } = req.params;
     const { title } = req.body;
     const subtask = await SubtaskService.createSubtask(taskId, title);
@@ -22,8 +29,11 @@ export const createSubtask = async (req: Request, res: Response) => {
   }
 };
 
-export const toggleSubtask = async (req: Request, res: Response) => {
+export const toggleSubtask = async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
     const { subtaskId } = req.params;
     const { is_completed } = req.body;
     const subtask = await SubtaskService.toggleSubtaskCompletion(subtaskId, is_completed);

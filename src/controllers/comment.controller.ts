@@ -1,8 +1,12 @@
 import { Request, Response } from 'express';
 import { CommentService } from '../services/comment.service';
+import { AuthRequest } from '../middlewares/auth.middleware';
 
-export const getComments = async (req: Request, res: Response) => {
+export const getComments = async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
     const { taskId } = req.params;
     const comments = await CommentService.getCommentsByTask(taskId);
     res.status(200).json(comments);
@@ -13,10 +17,12 @@ export const getComments = async (req: Request, res: Response) => {
 
 // Note: Creating comments is typically handled via WebSockets for the real-time feel,
 // but having a REST fallback is standard practice for reliability.
-export const createComment = async (req: Request, res: Response) => {
+export const createComment = async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    
     const { taskId } = req.params;
-    const userId = req.user!.id;
     const { content } = req.body;
     const comment = await CommentService.addComment(taskId, userId, content);
     res.status(201).json(comment);
@@ -25,12 +31,13 @@ export const createComment = async (req: Request, res: Response) => {
   }
 };
 
-export const updateComment = async (req: Request, res: Response) => {
+export const updateComment = async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
     const { commentId } = req.params;
-    const { content } = req.body; // The newly edited Markdown text
-    const userId = req.user!.id; // Extracted from the JWT middleware
-    
+    const { content } = req.body; 
+
     const updatedComment = await CommentService.updateComment(commentId, userId, content);
     res.status(200).json(updatedComment);
   } catch (error: any) {
@@ -40,10 +47,12 @@ export const updateComment = async (req: Request, res: Response) => {
   }
 };
 
-export const deleteComment = async (req: Request, res: Response) => {
+export const deleteComment = async (req: AuthRequest, res: Response) => {
   try {
-    const { commentId } = req.params;
-    const userId = req.user!.id;
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    
+    const { commentId } = req.params;    
     await CommentService.deleteComment(commentId, userId);
     res.status(204).send(); // 204 No Content is the standard success response for a DELETE
   } catch (error: any) {
